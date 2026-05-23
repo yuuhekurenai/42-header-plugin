@@ -1,0 +1,1 @@
+rootProject.name = "42-header-plugin"

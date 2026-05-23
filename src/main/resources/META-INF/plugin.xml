@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idea-plugin>
+    <id>com.school42.header</id>
+    <name>42 School Header</name>
+    <vendor email="gabriel@student.42.fr" url="https://42.fr">42 School</vendor>
+
+    <description><![CDATA[
+        Automatically inserts the 42 School standard header when creating new <b>.c</b> and <b>.h</b> files.<br><br>
+        The header includes your login, email, and timestamps — and updates the modified time on every save.<br><br>
+        <b>Features:</b>
+        <ul>
+            <li>Auto-insert header on new .c and .h file creation</li>
+            <li>Insert/update header manually via <b>Tools → Insert 42 Header</b> or <b>Alt+H</b></li>
+            <li>Auto-update "Updated:" timestamp on each file save</li>
+            <li>Configurable login and email in <b>Settings → Tools → 42 School Header</b></li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable
+                parentId="tools"
+                instance="com.school42.header.settings.HeaderSettingsConfigurable"
+                id="com.school42.header.settings"
+                displayName="42 School Header"/>
+
+        <applicationService
+                serviceImplementation="com.school42.header.settings.HeaderSettings"/>
+
+        <editorFactoryListener implementation="com.school42.header.listeners.FileCreationListener"/>
+
+        <listener class="com.school42.header.listeners.SaveListener"
+                  topic="com.intellij.openapi.fileEditor.FileDocumentManagerListener"/>
+    </extensions>
+
+    <actions>
+        <action id="com.school42.header.InsertHeaderAction"
+                class="com.school42.header.actions.InsertHeaderAction"
+                text="Insert 42 Header"
+                description="Insert or update the 42 School header in the current file">
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+            <keyboard-shortcut keymap="$default" first-keystroke="alt H"/>
+        </action>
+    </actions>
+
+</idea-plugin>
