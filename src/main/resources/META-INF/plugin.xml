@@ -5,20 +5,36 @@
     <vendor email="gabriel@student.42.fr" url="https://42.fr">42 School</vendor>
 
     <description><![CDATA[
-        Automatically inserts the 42 School standard header when creating new <b>.c</b> and <b>.h</b> files.<br><br>
-        The header includes your login, email, and timestamps — and updates the modified time on every save.<br><br>
+        Automatically inserts and maintains the 42 School standard header in <b>.c</b> and <b>.h</b> files.
+        Also runs <b>Norminette</b> and highlights norm violations directly in the editor.<br><br>
         <b>Features:</b>
         <ul>
-            <li>Auto-insert header on new .c and .h file creation</li>
-            <li>Insert/update header manually via <b>Tools → Insert 42 Header</b> or <b>Alt+H</b></li>
-            <li>Auto-update "Updated:" timestamp on each file save</li>
-            <li>Configurable login and email in <b>Settings → Tools → 42 School Header</b></li>
+            <li>Auto-insert header on new .c / .h file creation</li>
+            <li>Auto-update <code>Updated:</code> timestamp on every save</li>
+            <li>Manual insert/update via <b>Alt+H</b> or <b>Tools -&gt; Insert 42 Header</b></li>
+            <li>Norminette errors underlined in the editor (Inspections panel)</li>
+            <li>Configurable in <b>Settings -&gt; Tools -&gt; 42 School Header</b></li>
         </ul>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.clion</depends>
+    <depends>com.intellij.modules.clion</depends>
+    <depends>com.intellij.modules.clion.ide</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+
+        <!-- Norminette inspection - same approach as ft_norminette -->
+        <localInspection
+                displayName="Norm errors"
+                groupName="Norminette"
+                groupPath="C/C++"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="com.school42.header.norminette.NormCodeInspection"
+                language=""/>
+
+        <!-- Settings -->
         <applicationConfigurable
                 parentId="tools"
                 instance="com.school42.header.settings.HeaderSettingsConfigurable"
@@ -28,10 +44,21 @@
         <applicationService
                 serviceImplementation="com.school42.header.settings.HeaderSettings"/>
 
-        <editorFactoryListener implementation="com.school42.header.listeners.FileCreationListener"/>
+        <!-- Header listeners -->
+        <editorFactoryListener
+                implementation="com.school42.header.listeners.FileCreationListener"/>
 
         <listener class="com.school42.header.listeners.SaveListener"
                   topic="com.intellij.openapi.fileEditor.FileDocumentManagerListener"/>
+
+        <!-- Notification group -->
+        <notificationGroup id="42 School Header"
+                           displayType="BALLOON"
+                           isLogByDefault="true"/>
+
+        <postStartupActivity
+                implementation="com.school42.header.norminette.NorminetteStartupActivity"/>
+
     </extensions>
 
     <actions>

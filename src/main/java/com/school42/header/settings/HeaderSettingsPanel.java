@@ -1,15 +1,21 @@
 package com.school42.header.settings;
 
+import com.school42.header.norminette.NorminetteDetector;
+import com.school42.header.norminette.NorminetteNotifier;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class HeaderSettingsPanel {
 
-    private JPanel mainPanel;
+    private JPanel     mainPanel;
     private JTextField loginField;
     private JTextField emailField;
-    private JCheckBox autoInsertCheckbox;
-    private JCheckBox autoUpdateCheckbox;
+    private JCheckBox  autoInsertCheckbox;
+    private JCheckBox  autoUpdateCheckbox;
+    private JCheckBox  norminetteCheckbox;
+    private JTextField norminettePathField;
+    private JLabel     norminetteStatusLabel;
 
     public HeaderSettingsPanel() {
         buildUI();
@@ -18,74 +24,117 @@ public class HeaderSettingsPanel {
 
     private void buildUI() {
         mainPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets = new Insets(6, 6, 6, 6);
+        GridBagConstraints c = new GridBagConstraints();
+        c.fill    = GridBagConstraints.HORIZONTAL;
+        c.insets  = new Insets(5, 8, 5, 8);
+        c.weightx = 0;
 
-        // Title
-        JLabel title = new JLabel("42 School Header Settings");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 14f));
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        mainPanel.add(title, gbc);
+        int row = 0;
 
-        // Separator
-        gbc.gridy = 1; gbc.gridwidth = 2;
-        mainPanel.add(new JSeparator(), gbc);
+        // === HEADER SECTION ===
+        c.gridx = 0; c.gridy = row++; c.gridwidth = 2;
+        mainPanel.add(sectionLabel("Header Settings"), c);
 
-        // Login
-        gbc.gridwidth = 1;
-        gbc.gridy = 2; gbc.gridx = 0; gbc.weightx = 0;
-        mainPanel.add(new JLabel("Login:"), gbc);
-        loginField = new JTextField(20);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        mainPanel.add(loginField, gbc);
+        c.gridwidth = 2;
+        c.gridy = row++;
+        mainPanel.add(new JSeparator(), c);
 
-        // Email
-        gbc.gridy = 3; gbc.gridx = 0; gbc.weightx = 0;
-        mainPanel.add(new JLabel("Email:"), gbc);
-        emailField = new JTextField(20);
-        gbc.gridx = 1; gbc.weightx = 1.0;
-        mainPanel.add(emailField, gbc);
+        c.gridwidth = 1;
+        c.gridy = row; c.gridx = 0;
+        mainPanel.add(new JLabel("Login:"), c);
+        loginField = new JTextField(22);
+        c.gridx = 1; c.weightx = 1.0;
+        mainPanel.add(loginField, c);
+        c.weightx = 0; row++;
 
-        // Auto-insert checkbox
-        autoInsertCheckbox = new JCheckBox("Automatically insert header on new .c and .h files");
-        gbc.gridy = 4; gbc.gridx = 0; gbc.gridwidth = 2; gbc.weightx = 0;
-        mainPanel.add(autoInsertCheckbox, gbc);
+        c.gridy = row; c.gridx = 0;
+        mainPanel.add(new JLabel("Email:"), c);
+        emailField = new JTextField(22);
+        c.gridx = 1; c.weightx = 1.0;
+        mainPanel.add(emailField, c);
+        c.weightx = 0; row++;
 
-        // Auto-update checkbox
-        autoUpdateCheckbox = new JCheckBox("Auto-update 'updated_at' timestamp on save");
-        gbc.gridy = 5;
-        mainPanel.add(autoUpdateCheckbox, gbc);
+        autoInsertCheckbox = new JCheckBox("Auto-insert header when creating .c / .h files");
+        c.gridy = row++; c.gridx = 0; c.gridwidth = 2;
+        mainPanel.add(autoInsertCheckbox, c);
 
-        // Preview label
-        gbc.gridy = 6; gbc.gridwidth = 2;
-        JLabel previewLabel = new JLabel("Header preview:");
-        previewLabel.setFont(previewLabel.getFont().deriveFont(Font.BOLD));
-        mainPanel.add(previewLabel, gbc);
+        autoUpdateCheckbox = new JCheckBox("Auto-update 'Updated:' timestamp on save");
+        c.gridy = row++; c.gridwidth = 2;
+        mainPanel.add(autoUpdateCheckbox, c);
 
-        // Preview area
-        JTextArea preview = new JTextArea(
-                "/* ************************************************************************** */\n" +
-                "/*                                                                            */\n" +
-                "/*                                                        :::      ::::::::   */\n" +
-                "/* filename.c                                            :+:      :+:    :+:  */\n" +
-                "/*                                                    +:+ +:+         +:+     */\n" +
-                "/* By: login <login@student.42.fr>                  +#+  +:+       +#+        */\n" +
-                "/*                                                +#+#+#+#+#+   +#+            */\n" +
-                "/* Created: 2024/01/01 00:00:00 by login           #+#    #+#                */\n" +
-                "/* Updated: 2024/01/01 00:00:00 by login          ###   ########.fr          */\n" +
-                "/*                                                                            */\n" +
-                "/* ************************************************************************** */",
-                11, 80
-        );
-        preview.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
-        preview.setEditable(false);
-        preview.setBackground(UIManager.getColor("Panel.background"));
-        preview.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        // === NORMINETTE SECTION ===
+        c.gridy = row++; c.gridwidth = 2; c.insets = new Insets(14, 8, 5, 8);
+        mainPanel.add(sectionLabel("Norminette"), c);
+        c.insets = new Insets(5, 8, 5, 8);
 
-        gbc.gridy = 7; gbc.weightx = 1.0; gbc.weighty = 1.0;
-        gbc.fill = GridBagConstraints.BOTH;
-        mainPanel.add(new JScrollPane(preview), gbc);
+        c.gridy = row++;
+        mainPanel.add(new JSeparator(), c);
+
+        norminetteCheckbox = new JCheckBox("Enable Norminette checking on .c and .h files");
+        c.gridy = row++;
+        mainPanel.add(norminetteCheckbox, c);
+
+        // Status label
+        norminetteStatusLabel = new JLabel();
+        updateNorminetteStatus();
+        c.gridy = row++;
+        mainPanel.add(norminetteStatusLabel, c);
+
+        // Custom path
+        c.gridwidth = 1;
+        c.gridy = row; c.gridx = 0;
+        mainPanel.add(new JLabel("Norminette path:"), c);
+
+        JPanel pathPanel = new JPanel(new BorderLayout(4, 0));
+        norminettePathField = new JTextField();
+        norminettePathField.setToolTipText("Leave empty to auto-detect from PATH");
+        JButton browseBtn = new JButton("Browse...");
+        browseBtn.addActionListener(e -> browseForNorminette());
+        pathPanel.add(norminettePathField, BorderLayout.CENTER);
+        pathPanel.add(browseBtn, BorderLayout.EAST);
+
+        c.gridx = 1; c.weightx = 1.0;
+        mainPanel.add(pathPanel, c);
+        c.weightx = 0; row++;
+
+        JLabel hint = new JLabel("<html><i>Leave path empty to auto-detect. " +
+                "Install with: <code>pip3 install norminette</code></i></html>");
+        hint.setForeground(Color.GRAY);
+        c.gridy = row++; c.gridx = 0; c.gridwidth = 2;
+        mainPanel.add(hint, c);
+
+        // Spacer
+        c.gridy = row; c.weighty = 1.0;
+        c.fill = GridBagConstraints.BOTH;
+        mainPanel.add(new JPanel(), c);
+    }
+
+    private void updateNorminetteStatus() {
+        NorminetteDetector.resetCache();
+        boolean found = NorminetteDetector.isInstalled();
+        if (found) {
+            String path = NorminetteDetector.findNorminette();
+            norminetteStatusLabel.setText(
+                    "<html><font color='green'>&#10003; Norminette found: <code>" + path + "</code></font></html>");
+        } else {
+            norminetteStatusLabel.setText(
+                    "<html><font color='red'>&#10007; Norminette not found. " +
+                    "Run: <code>pip3 install norminette</code></font></html>");
+        }
+    }
+
+    private void browseForNorminette() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Select norminette executable");
+        if (chooser.showOpenDialog(mainPanel) == JFileChooser.APPROVE_OPTION) {
+            norminettePathField.setText(chooser.getSelectedFile().getAbsolutePath());
+        }
+    }
+
+    private JLabel sectionLabel(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(lbl.getFont().deriveFont(Font.BOLD, 13f));
+        return lbl;
     }
 
     private void loadFromSettings() {
@@ -94,15 +143,22 @@ public class HeaderSettingsPanel {
         emailField.setText(s.getEmail());
         autoInsertCheckbox.setSelected(s.isAutoInsertOnCreate());
         autoUpdateCheckbox.setSelected(s.isAutoUpdateOnSave());
+        norminetteCheckbox.setSelected(s.isNorminetteEnabled());
+        norminettePathField.setText(s.getNorminettePath());
     }
 
-    public JPanel getPanel() { return mainPanel; }
-    public String getLogin() { return loginField.getText().trim(); }
-    public String getEmail() { return emailField.getText().trim(); }
-    public boolean isAutoInsert() { return autoInsertCheckbox.isSelected(); }
-    public boolean isAutoUpdate() { return autoUpdateCheckbox.isSelected(); }
-    public void setLogin(String v) { loginField.setText(v); }
-    public void setEmail(String v) { emailField.setText(v); }
-    public void setAutoInsert(boolean v) { autoInsertCheckbox.setSelected(v); }
-    public void setAutoUpdate(boolean v) { autoUpdateCheckbox.setSelected(v); }
+    public JPanel  getPanel()          { return mainPanel; }
+    public String  getLogin()          { return loginField.getText().trim(); }
+    public String  getEmail()          { return emailField.getText().trim(); }
+    public boolean isAutoInsert()      { return autoInsertCheckbox.isSelected(); }
+    public boolean isAutoUpdate()      { return autoUpdateCheckbox.isSelected(); }
+    public boolean isNorminette()      { return norminetteCheckbox.isSelected(); }
+    public String  getNorminettePath() { return norminettePathField.getText().trim(); }
+
+    public void setLogin(String v)          { loginField.setText(v); }
+    public void setEmail(String v)          { emailField.setText(v); }
+    public void setAutoInsert(boolean v)    { autoInsertCheckbox.setSelected(v); }
+    public void setAutoUpdate(boolean v)    { autoUpdateCheckbox.setSelected(v); }
+    public void setNorminette(boolean v)    { norminetteCheckbox.setSelected(v); }
+    public void setNorminettePath(String v) { norminettePathField.setText(v); }
 }

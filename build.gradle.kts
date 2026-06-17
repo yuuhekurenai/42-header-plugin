@@ -1,19 +1,23 @@
 plugins {
     id("java")
-    id("org.jetbrains.intellij") version "1.17.4"
+    id("org.jetbrains.intellij.platform") version "2.7.2"
 }
 
 group = "com.school42"
-version = "1.0.0"
+version = "1.1.0"
 
 repositories {
     mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
-intellij {
-    version.set("2024.1")
-    type.set("CL") // CLion
-    plugins.set(listOf("com.intellij.clion"))
+dependencies {
+    intellijPlatform {
+        create("CL", "2025.2")
+        bundledPlugins(providers.gradleProperty("bundledPlugins").map { it.split(',') })
+    }
 }
 
 tasks {
@@ -25,7 +29,7 @@ tasks {
 
     patchPluginXml {
         sinceBuild.set("241")
-        untilBuild.set("")
+        untilBuild.set(provider { null })
     }
 
     signPlugin {
@@ -36,5 +40,9 @@ tasks {
 
     publishPlugin {
         token.set(System.getenv("PUBLISH_TOKEN"))
+    }
+
+    buildSearchableOptions {
+        enabled = false
     }
 }
