@@ -2,7 +2,6 @@ package com.school42.header.settings;
 
 import com.intellij.openapi.options.Configurable;
 import com.school42.header.norminette.NorminetteDetector;
-import com.school42.header.norminette.NorminetteNotifier;
 import org.jetbrains.annotations.Nls;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,10 +41,7 @@ public class HeaderSettingsConfigurable implements Configurable {
         s.setAutoUpdateOnSave(panel.isAutoUpdate());
         s.setNorminetteEnabled(panel.isNorminette());
         s.setNorminettePath(panel.getNorminettePath());
-
-        // Reset caches so changes take effect immediately
         NorminetteDetector.resetCache();
-        NorminetteNotifier.reset();
     }
 
     @Override

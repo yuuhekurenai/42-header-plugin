@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.school42"
-version = "1.1.0"
+version = "1.1.1"
 
 repositories {
     mavenCentral()
@@ -28,7 +28,7 @@ tasks {
     }
 
     patchPluginXml {
-        sinceBuild.set("241")
+        sinceBuild.set("252")
         untilBuild.set(provider { null })
     }
 

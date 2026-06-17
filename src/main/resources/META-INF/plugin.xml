@@ -9,8 +9,8 @@
         Also runs <b>Norminette</b> and highlights norm violations directly in the editor.<br><br>
         <b>Features:</b>
         <ul>
-            <li>Auto-insert header on new .c / .h file creation</li>
-            <li>Auto-update <code>Updated:</code> timestamp on every save</li>
+            <li>Auto-insert header on new file creation</li>
+            <li>Auto-update <code>Updated:</code> timestamp on every edit</li>
             <li>Manual insert/update via <b>Alt+H</b> or <b>Tools -&gt; Insert 42 Header</b></li>
             <li>Norminette errors underlined in the editor (Inspections panel)</li>
             <li>Configurable in <b>Settings -&gt; Tools -&gt; 42 School Header</b></li>
@@ -24,7 +24,6 @@
 
     <extensions defaultExtensionNs="com.intellij">
 
-        <!-- Norminette inspection - same approach as ft_norminette -->
         <localInspection
                 displayName="Norm errors"
                 groupName="Norminette"
@@ -34,7 +33,6 @@
                 implementationClass="com.school42.header.norminette.NormCodeInspection"
                 language=""/>
 
-        <!-- Settings -->
         <applicationConfigurable
                 parentId="tools"
                 instance="com.school42.header.settings.HeaderSettingsConfigurable"
@@ -44,14 +42,14 @@
         <applicationService
                 serviceImplementation="com.school42.header.settings.HeaderSettings"/>
 
-        <!-- Header listeners -->
+        <!-- Auto-insert on file creation -->
         <editorFactoryListener
                 implementation="com.school42.header.listeners.FileCreationListener"/>
 
-        <listener class="com.school42.header.listeners.SaveListener"
-                  topic="com.intellij.openapi.fileEditor.FileDocumentManagerListener"/>
+        <!-- Auto-update timestamp on every edit -->
+        <editorFactoryListener
+                implementation="com.school42.header.listeners.SaveListener"/>
 
-        <!-- Notification group -->
         <notificationGroup id="42 School Header"
                            displayType="BALLOON"
                            isLogByDefault="true"/>

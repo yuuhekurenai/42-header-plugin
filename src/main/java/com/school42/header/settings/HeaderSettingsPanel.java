@@ -1,7 +1,6 @@
 package com.school42.header.settings;
 
 import com.school42.header.norminette.NorminetteDetector;
-import com.school42.header.norminette.NorminetteNotifier;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,6 +19,7 @@ public class HeaderSettingsPanel {
     public HeaderSettingsPanel() {
         buildUI();
         loadFromSettings();
+        checkNorminetteAsync();
     }
 
     private void buildUI() {
@@ -35,12 +35,10 @@ public class HeaderSettingsPanel {
         c.gridx = 0; c.gridy = row++; c.gridwidth = 2;
         mainPanel.add(sectionLabel("Header Settings"), c);
 
-        c.gridwidth = 2;
-        c.gridy = row++;
+        c.gridwidth = 2; c.gridy = row++;
         mainPanel.add(new JSeparator(), c);
 
-        c.gridwidth = 1;
-        c.gridy = row; c.gridx = 0;
+        c.gridwidth = 1; c.gridy = row; c.gridx = 0;
         mainPanel.add(new JLabel("Login:"), c);
         loginField = new JTextField(22);
         c.gridx = 1; c.weightx = 1.0;
@@ -54,7 +52,7 @@ public class HeaderSettingsPanel {
         mainPanel.add(emailField, c);
         c.weightx = 0; row++;
 
-        autoInsertCheckbox = new JCheckBox("Auto-insert header when creating .c / .h files");
+        autoInsertCheckbox = new JCheckBox("Auto-insert header when creating new files");
         c.gridy = row++; c.gridx = 0; c.gridwidth = 2;
         mainPanel.add(autoInsertCheckbox, c);
 
@@ -74,15 +72,12 @@ public class HeaderSettingsPanel {
         c.gridy = row++;
         mainPanel.add(norminetteCheckbox, c);
 
-        // Status label
-        norminetteStatusLabel = new JLabel();
-        updateNorminetteStatus();
+        // Status starts as "Checking..." - filled in by background thread
+        norminetteStatusLabel = new JLabel("<html><font color='gray'>Checking norminette...</font></html>");
         c.gridy = row++;
         mainPanel.add(norminetteStatusLabel, c);
 
-        // Custom path
-        c.gridwidth = 1;
-        c.gridy = row; c.gridx = 0;
+        c.gridwidth = 1; c.gridy = row; c.gridx = 0;
         mainPanel.add(new JLabel("Norminette path:"), c);
 
         JPanel pathPanel = new JPanel(new BorderLayout(4, 0));
@@ -92,7 +87,6 @@ public class HeaderSettingsPanel {
         browseBtn.addActionListener(e -> browseForNorminette());
         pathPanel.add(norminettePathField, BorderLayout.CENTER);
         pathPanel.add(browseBtn, BorderLayout.EAST);
-
         c.gridx = 1; c.weightx = 1.0;
         mainPanel.add(pathPanel, c);
         c.weightx = 0; row++;
@@ -103,24 +97,29 @@ public class HeaderSettingsPanel {
         c.gridy = row++; c.gridx = 0; c.gridwidth = 2;
         mainPanel.add(hint, c);
 
-        // Spacer
         c.gridy = row; c.weighty = 1.0;
         c.fill = GridBagConstraints.BOTH;
         mainPanel.add(new JPanel(), c);
     }
 
-    private void updateNorminetteStatus() {
+    /** Runs norminette detection in background so the UI never blocks. */
+    private void checkNorminetteAsync() {
         NorminetteDetector.resetCache();
-        boolean found = NorminetteDetector.isInstalled();
-        if (found) {
-            String path = NorminetteDetector.findNorminette();
-            norminetteStatusLabel.setText(
-                    "<html><font color='green'>&#10003; Norminette found: <code>" + path + "</code></font></html>");
-        } else {
-            norminetteStatusLabel.setText(
-                    "<html><font color='red'>&#10007; Norminette not found. " +
-                    "Run: <code>pip3 install norminette</code></font></html>");
-        }
+        new Thread(() -> {
+            boolean found = NorminetteDetector.isInstalled();
+            String path   = NorminetteDetector.findNorminette();
+            SwingUtilities.invokeLater(() -> {
+                if (found) {
+                    norminetteStatusLabel.setText(
+                            "<html><font color='green'>&#10003; Norminette found: <code>"
+                            + path + "</code></font></html>");
+                } else {
+                    norminetteStatusLabel.setText(
+                            "<html><font color='red'>&#10007; Norminette not found. " +
+                            "Run: <code>pip3 install norminette</code></font></html>");
+                }
+            });
+        }, "norminette-detect").start();
     }
 
     private void browseForNorminette() {
